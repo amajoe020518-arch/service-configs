@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: list
-        run: echo "services=$(ls services | jq R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+        run: echo "services found - ${{ steps.list.outputs.services }}" >> "$GITHUB_STEP_SUMMARY"
   validate:
     needs: discover
     runs-on: ubuntu-latest
@@ -23,4 +23,4 @@ jobs:
         service: ${{ fromJSON(needs.discover.outputs.services) }}
     steps:
       - uses: actions/checkout@v4
-      - run: jq -e '.name and .port' services/${{matrix.service }}/config.json
+      - run: jq -e '.name and (.port | type == "number")' services/${{matrix.service }}/config.json
